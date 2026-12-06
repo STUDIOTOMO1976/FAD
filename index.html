@@ -655,8 +655,53 @@ html.fp242-touch #frame #touch.visible {display:block!important;visibility:visib
 </style>
 </head>
 <body>
+<style id="studiotomo-ui-unify-v1">
+/* STUDIO TOMO UI unify v1: glass buttons / common font / touch targets (presentation only) */
+html:root{--fp-pop:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,-apple-system,"Segoe UI",sans-serif;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+button,input,select,textarea{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,-apple-system,"Segoe UI",sans-serif!important;}
+button:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+button[class][class]:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+input[type="button"]:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+input[type="submit"]:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+input[type="reset"]:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+a.btn:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+.btn:not(.titleAction):not(.touchBtn):not(.pauseBtn){
+background-image:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.10) 52%,rgba(255,255,255,.02) 78%,rgba(15,23,42,.05));
+border-color:rgba(255,255,255,.55);
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(15,35,60,.16);
+backdrop-filter:blur(8px) saturate(1.35);-webkit-backdrop-filter:blur(8px) saturate(1.35);
+border-radius:16px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+transition:filter .15s ease,box-shadow .15s ease;}
+button:not(.titleAction):not(.touchBtn):not(.pauseBtn):hover,
+button[class][class]:not(.titleAction):not(.touchBtn):not(.pauseBtn):hover,
+input[type="button"]:not(.titleAction):not(.touchBtn):not(.pauseBtn):hover,
+input[type="submit"]:not(.titleAction):not(.touchBtn):not(.pauseBtn):hover,
+input[type="reset"]:not(.titleAction):not(.touchBtn):not(.pauseBtn):hover,
+a.btn:not(.titleAction):not(.touchBtn):not(.pauseBtn):hover,
+.btn:not(.titleAction):not(.touchBtn):not(.pauseBtn):hover{filter:brightness(1.05);}
+button:not(.titleAction):not(.touchBtn):not(.pauseBtn):active,
+button[class][class]:not(.titleAction):not(.touchBtn):not(.pauseBtn):active,
+input[type="button"]:not(.titleAction):not(.touchBtn):not(.pauseBtn):active,
+input[type="submit"]:not(.titleAction):not(.touchBtn):not(.pauseBtn):active,
+input[type="reset"]:not(.titleAction):not(.touchBtn):not(.pauseBtn):active,
+a.btn:not(.titleAction):not(.touchBtn):not(.pauseBtn):active,
+.btn:not(.titleAction):not(.touchBtn):not(.pauseBtn):active{filter:brightness(1.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 1px 0 rgba(255,255,255,.4),0 2px 6px rgba(15,35,60,.18);}
+button,button[class][class],input[type="button"],input[type="submit"],input[type="reset"],a.btn,.btn:focus-visible{outline:3px solid rgba(37,99,235,.55);outline-offset:2px;}
+button:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+button[class][class]:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+input[type="button"]:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+input[type="submit"]:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+input[type="reset"]:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+a.btn:not(.titleAction):not(.touchBtn):not(.pauseBtn),
+.btn:not(.titleAction):not(.touchBtn):not(.pauseBtn){min-height:44px;}
+
+.stageCard,.germCard,.fp234StageNoticeCard{border-radius:20px;box-shadow:0 6px 20px rgba(15,35,60,.12);}
+</style>
+
 <main id="app"><div id="frame" aria-label="FU-PYON ADVENTURE ゲーム画面">
-<canvas id="game" width="960" height="540"></canvas><div id="scan"></div>
+<canvas id="game" width="960" height="540" role="img" aria-label="FU-PYON ADVENTURE ゲーム画面"></canvas><div id="scan"></div>
 <div id="hud"><div class="hudrow"><div class="counter" id="hudLife">♥♡♡</div><div class="counter" id="hudScore">SCORE <b>000000</b></div><div class="counter" id="hudItems">🥕 <b>00</b></div></div><div class="hudrow"><div class="counter" id="hudWorld">WORLD 1</div><div class="counter" id="hudTime">TIME <b>300</b></div><button class="pauseBtn" data-action="pause" aria-label="一時停止">Ⅱ</button></div></div>
 <div id="toast" aria-live="polite"></div>
 <div id="touch"><div class="group"><button class="touchBtn" data-touch="left" aria-label="左へ">◀</button><button class="touchBtn" data-touch="right" aria-label="右へ">▶</button></div><div class="group"><button class="touchBtn blue" data-touch="attack" aria-label="スプレー">✦</button><button class="touchBtn" data-touch="dash" aria-label="ダッシュ">DASH</button><button class="touchBtn action" data-touch="jump" aria-label="ジャンプ">JUMP</button></div></div>
@@ -674,7 +719,7 @@ html.fp242-touch #frame #touch.visible {display:block!important;visibility:visib
 <script>
 (()=>{'use strict';
 const MOBILE_FAST=(()=>{try{return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches;}catch(_){return false;}})();
-const MOBILE_CAP_DPR=MOBILE_FAST?((navigator.deviceMemory&&navigator.deviceMemory<=3)?1.25:1.4):2.25;
+const MOBILE_CAP_DPR=MOBILE_FAST?((navigator.deviceMemory&&navigator.deviceMemory<=3)?1.5:2):3; // fp248: 解像度上限の引き上げ
 const W=960,H=540, FLOOR=MOBILE_FAST?416:461, KEY='FUPYON_ADVENTURE_SAVE_V1', canvas=document.getElementById('game'),c=canvas.getContext('2d'), titleCanvas=document.createElement('canvas'),tc=titleCanvas.getContext('2d');
 titleCanvas.id='titleCanvas';titleCanvas.width=500;titleCanvas.height=480;
 const ui={hud:document.getElementById('hud'),life:document.getElementById('hudLife'),score:document.getElementById('hudScore'),items:document.getElementById('hudItems'),world:document.getElementById('hudWorld'),time:document.getElementById('hudTime'),overlay:document.getElementById('overlay'),touch:document.getElementById('touch'),toast:document.getElementById('toast')};
@@ -829,7 +874,7 @@ function drawAnimatedHeroV180Base(g,p,mode,t){
  let x=mid-tile/2,y=foot-HERO_FOOT_OFFSET*factor;
  x=Math.round(x*pixel)/pixel;y=Math.round(y*pixel)/pixel;
  if(key==='idle'&&p.face<0){g.translate(mid,0);g.scale(-1,1);g.translate(-mid,0);}
- g.imageSmoothingEnabled=true;g.imageSmoothingQuality=MOBILE_FAST?'medium':'high';
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  g.drawImage(anim.img,frame*HERO_TILE,0,HERO_TILE,HERO_TILE,x,y,tile,tile);
  g.restore();
 }
@@ -1285,7 +1330,7 @@ const goal=level.goal;
   }
  } else if(hit(p,goal)||p.x+p.w>=goal.x){
   let boss=level.enemies.find(e=>(e.type==='boss'||e.type==='king')&&e.alive);
-  if(boss){if(!invulnMessage){flash('先にボスを倒してゴールへ！');invulnMessage=true;}p.x=Math.min(p.x,goal.x-p.w-7);}
+  if(boss){if(!invulnMessage){flash('先にボスをたおしてゴールへ！');invulnMessage=true;}p.x=Math.min(p.x,goal.x-p.w-7);}
   else {score+=Math.max(0,Math.ceil(timeLeft))*5;showClear();}
  }
 }
@@ -1357,10 +1402,10 @@ let cmd=input.sample();audio.music(dt);updatePlatforms(dt);for(const b of level.
  }updatePlayer(dt,cmd);if(screen!=='playing')return;updateEnemies(dt);updateShots(dt);
 for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=290*dt;p.life-=dt;}particles=particles.filter(p=>p.life>0);
 camera+=((clamp(player.x-270,0,level.width-W))-camera)*Math.min(1,dt*8.5);
-ui.life.innerHTML=`<span class="heart">${'♥'.repeat(hearts)}${'♡'.repeat(3-hearts)}</span> <b>×${lives}</b> 💧<b>${player.sani}</b>`;ui.score.innerHTML=`SCORE <b>${String(score).padStart(6,'0')}</b>`;ui.items.innerHTML=`🍊 <b>${String(carrots).padStart(2,'0')}</b>`;ui.world.textContent=`WORLD ${levelIndex+1}`;ui.time.innerHTML=`TIME <b>${Math.ceil(timeLeft)}</b>`;
+{const _hv=[`<span class="heart">${'♥'.repeat(hearts)}${'♡'.repeat(3-hearts)}</span> <b>×${lives}</b> 💧<b>${player.sani}</b>`,`SCORE <b>${String(score).padStart(6,'0')}</b>`,`🍊 <b>${String(carrots).padStart(2,'0')}</b>`,`WORLD ${levelIndex+1}`,`TIME <b>${Math.ceil(timeLeft)}</b>`];if(ui._hudKey!==_hv.join('|')){ui._hudKey=_hv.join('|');ui.life.innerHTML=_hv[0];ui.score.innerHTML=_hv[1];ui.items.innerHTML=_hv[2];ui.world.textContent=_hv[3];ui.time.innerHTML=_hv[4];}}
 }
 function hash2(v){const q=Math.sin(v*127.11+3.8)*43758.5453123;return q-Math.floor(q);}
-function drawCloud(g,x,y,s=1){g.save();g.translate(x,y);g.scale(s,s);g.shadowColor='#b9e9ff66';g.shadowBlur=15;ellipse(g,0,0,61,17,'#ffffffb9');ellipse(g,-29,-6,33,26,'#f9ffffeb');ellipse(g,8,-17,38,32,'#fafffff5');ellipse(g,41,-2,30,20,'#faffffe8');g.restore();}
+let _cloudSprite=null;function drawCloud(g,x,y,s=1){if(!_cloudSprite){const cv=document.createElement('canvas');cv.width=184;cv.height=114;const cg=cv.getContext('2d');cg.translate(86,64);cg.shadowColor='#b9e9ff66';cg.shadowBlur=15;ellipse(cg,0,0,61,17,'#ffffffb9');ellipse(cg,-29,-6,33,26,'#f9ffffeb');ellipse(cg,8,-17,38,32,'#fafffff5');ellipse(cg,41,-2,30,20,'#faffffe8');_cloudSprite=cv;}g.drawImage(_cloudSprite,x-86*s,y-64*s,184*s,114*s);}
 
 function drawAmbientPolish(g,n,scroll,t){
  // Layered soft sunlight and sparse slow floating seeds, stage-safe visual contrast.
@@ -1856,7 +1901,7 @@ function drawSheetEnemy(g,kind,frameIndex,dx,dy,dw,dh,face=1){
   const [sx,sy,sw,sh]=rect;
   g.save();
   if(face>0){g.translate(dx+dw/2,0);g.scale(-1,1);g.translate(-(dx+dw/2),0);}
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality=MOBILE_FAST?'medium':'high';
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);
   g.restore();
   return true;
@@ -1912,7 +1957,7 @@ function drawAnimatedHero(g,p,mode,t){
   let x=mid-tile/2,y=foot-HERO_FOOT_OFFSET*factor;
   x=Math.round(x*pixel)/pixel;y=Math.round(y*pixel)/pixel;
   if(key==='idle'&&p.face<0){g.translate(mid,0);g.scale(-1,1);g.translate(-mid,0);}
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality=MOBILE_FAST?'medium':'high';
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   if(starActive||sprayActive){
     g.shadowColor=starActive?'#ffdf63':'#67e6ff';
     g.shadowBlur=starActive?18:(p.sprayGlowTimer>0?15:6);
@@ -2956,7 +3001,7 @@ function dismissOpening(){
     g.restore();
   };
 
-  console.log('FU-PYON ADVENTURE DX Ver.1.9.6 loaded: Noroyo sprite integration active');
+  
 })();
 /* ===== end Ver.1.9.6 ===== */
 
@@ -3189,7 +3234,7 @@ fp189DrawPaintedEnemy=function(g,e,t){
    const img=enemyArt.noro;
    if(img?.complete&&img.naturalWidth){
      g.save();
-     g.imageSmoothingEnabled=true;g.imageSmoothingQuality=MOBILE_FAST?'medium':'high';
+     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
      g.drawImage(img,e.x-4,e.y-8,e.w+8,e.h+12);
      g.restore();return true;
    }
@@ -3520,7 +3565,7 @@ drawAnimatedHero=function(g,p,mode,t){
   g.save();
   if(p.grounded){g.fillStyle='#153e4b26';g.beginPath();g.ellipse(p.x+p.w/2,p.y+p.h,19*factor,2.7,0,0,Math.PI*2);g.fill();}
   if(p.face<0){g.translate(p.x+p.w/2,0);g.scale(-1,1);g.translate(-p.x-p.w/2,0);}
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality=MOBILE_FAST?'medium':'high';
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.drawImage(im,x,y,tile,tile);g.restore();
 };
 // Growth is perceptible: keep the small avatar 10% smaller, and add burst plus bounce without changing collisions.
@@ -4261,7 +4306,7 @@ function fp200Hero(g,p,mode,t){
   // Position remains invariant between animation frames and display directions.
   g.translate(mid,0);
   if(p.face<0)g.scale(-1,1);
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality=MOBILE_FAST?'medium':'high';
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.drawImage(pic,frame*240,0,240,240,-height/2,foot-height*218/240,height,height);
   g.restore();
 }
@@ -4334,7 +4379,7 @@ startLevel=function(n,reset=true){
  const ret=fp200PreviousStart(n,reset);
  if(level&&level.n===n){
    // Keep a safe, fair time budget: 90-135 s for the compact courses.
-   if(n<4)timeLeft=135+(n*10);
+   if(n<4)timeLeft=FP247_TIME.base[n]; // fp247: 数表は FP247_TIME に一元化（値は従来どおり）
  }
  return ret;
 };
@@ -5226,7 +5271,7 @@ if(new URLSearchParams(location.search).has('qa')){
   if(face<0)g.scale(-1,1);
   if(!grounded)g.rotate(-0.045);
   g.imageSmoothingEnabled=true;
-  g.imageSmoothingQuality=MOBILE_FAST?'medium':'high';
+  g.imageSmoothingQuality='high';
   // Source 122/128 is the bottom opaque pixel. Pixel-accurate anchor prevents floating.
   g.drawImage(im,frame*128,0,128,128,-size/2,-size*(122/128),size,size);
   g.restore();
@@ -5302,7 +5347,7 @@ if(new URLSearchParams(location.search).has('qa')){
     g.scale(sx,sy);
     const wobble=smallMotion?Math.sin(t*3.7)*.45:0;
     g.imageSmoothingEnabled=true;
-    g.imageSmoothingQuality=MOBILE_FAST?'medium':'high';
+    g.imageSmoothingQuality='high';
     g.drawImage(img,index*128,airborne?128:0,128,128,-size/2,-size*(122/128)+wobble,size,size);
     g.restore();
   };
@@ -5587,7 +5632,7 @@ function fp222Boot(){
     g.rotate(runTilt+airTilt);
     g.scale(1+squat*.6,1-squat);
     g.imageSmoothingEnabled=true;
-    g.imageSmoothingQuality=MOBILE_FAST?'medium':'high';
+    g.imageSmoothingQuality='high';
     g.drawImage(img,frame*128,row*128,128,128,-size/2,-size*122/128,size,size);
     g.restore();
   };
@@ -5613,8 +5658,7 @@ function fp222Boot(){
   const result=fp229PreviousStart(n,reset);
   if(screen==='playing'&&level&&Number(save.fp219Loop)!==2){
    const world=Number(level.n)||0;
-   const firstTimeBonus=[35,20,10,0,0,15];
-   timeLeft+=firstTimeBonus[world]||0;
+   timeLeft+=FP247_TIME.firstBonus[world]||0; // fp247: 数表は FP247_TIME に一元化（値は従来どおり）
    const slow=world===0?.91:world===1?.96:1;
    if(slow<1){for(const enemy of level.enemies||[]){
     if(enemy.type!=='boss'&&enemy.type!=='king')enemy.speedMultiplier=(enemy.speedMultiplier||1)*slow;
@@ -5939,7 +5983,7 @@ function fp222Boot(){
       phase='carrot';phaseTime=0;blockTriggered=false;attackShown=false;
       cycleCount++;
       root?.classList.add('fp233-demo');
-      flash(first?'4面デモ：にんじん → スプレー → 敵をたいじ':'4面のデモをもういちど再生します',2.1);
+      flash(first?'4面デモ：にんじん → スプレー → 敵を退治':'4面のデモをもういちど再生します',2.1);
     }finally{cycleBusy=false;}
   }
   window.__fp235DemoState=()=>kiosk;
@@ -6742,7 +6786,7 @@ function fp235Navigate(dir){
       if(mode==='hard'){
         // Double-length course requires a proportional time allowance; do not
         // change physics or reduce enemy speed in normal mode.
-        const target=[400,410,430,460,940,950][level.n]||440;
+        const target=FP247_TIME.hardMin[level.n]||440; // fp247: 数表は FP247_TIME に一元化（値は従来どおり）
         timeLeft=Math.max(timeLeft,target);
       }
       if(level.n===5&&mode==='hard'&&level.pendingBoss){
@@ -9240,6 +9284,249 @@ if(new URLSearchParams(location.search).has('qa'))window.__FP234_QA__={
 
 
 
+/* ===== fp247 (v3): 画質・ゲーム性の底上げレイヤー =====
+   既存パッチチェーンの外側に1段だけ追加する演出・操作感レイヤー。
+   ゲーム内容・ステージ構成・実効パラメータは一切変更しない。
+   制限時間の数表は window.FP247_TIME に一元化し、fp200/fp229/fp237 が参照する
+   （各パッチの条件・演算・実行順は従来どおりで、数値だけをここへ寄せた）。 */
+window.FP247_TIME={
+  base:[135,145,155,165],           // fp200: W1〜W4の基本時間（W5/W6は本体式 300+4*40=460 のまま）
+  firstBonus:[35,20,10,0,0,15],     // fp229: 1周目のみ加算される初回ボーナス
+  hardMin:[400,410,430,460,940,950] // fp237: HARD時の最低保証時間
+};
+(function(){
+  let hitstop=0;      // ヒットストップ残量（秒）: 物理だけを止め、描画は続ける
+  let skipCount=0;    // ヒットストップで止めた物理ステップ数（QA用）
+  let hurtFlash=0;    // 被ダメージ直後の赤フラッシュ残量（秒）
+  let stageFade=0;    // 面開始時のフェードイン（1→0）
+  let camLead=0;      // カメラ先行量（平滑化済み）
+  let camApplied=0;   // 直前の物理ステップで実際に加えた先行量
+  let fx=[];          // fp247専用キラキラ粒子（ワールド座標）
+  let twinkles=[];    // タイトル画面の瞬き（画面座標）
+  let twinkleClock=0;
+  let lastDrawTs=0;
+  let vigSprite=null;
+
+  function burst(x,y,color,n,pow){
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2, sp=(0.25+Math.random()*0.75)*pow, L=0.35+Math.random()*0.4;
+      fx.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,life:L,max:L,
+               size:3+Math.random()*4.5,color:color,star:i%2===0,
+               rot:Math.random()*Math.PI,vr:(Math.random()-0.5)*9});
+    }
+    if(fx.length>240)fx.splice(0,fx.length-240);
+  }
+
+  /* ---- update ラップ: ヒットストップ / カメラ先行 / イベント検知 ---- */
+  const fp247PrevUpdate=update;
+  update=function(dt){
+    if(hitstop>0){hitstop-=dt;skipCount++;return;}
+    // 前ステップで加えたカメラ先行を差し戻し、本体チェーンの追従計算を素の値で走らせる
+    if(camApplied){camera-=camApplied;camApplied=0;}
+    const snap=(screen==='playing'&&level&&player)?{
+      alive:level.enemies.map(e=>e.alive),
+      hp:level.enemies.map(e=>e.hp||0),
+      carrots:carrots,medals:medals,hearts:hearts
+    }:null;
+    fp247PrevUpdate(dt);
+    if(snap&&screen==='playing'&&level&&player){
+      const es=level.enemies;
+      for(let i=0;i<snap.alive.length&&i<es.length;i++){
+        const e=es[i];
+        if(snap.alive[i]&&!e.alive){
+          const boss=e.type==='boss'||e.type==='king';
+          burst(e.x+e.w/2,e.y+e.h/2,e.type==='virus'||e.type==='king'?'#e3b3ff':'#b6ff9e',14,175);
+          hitstop=Math.max(hitstop,boss?0.085:(player.vy<=-300?0.055:0.03));
+          if(!boss)shake=Math.max(shake,3.2);
+        }else if(snap.alive[i]&&e.alive&&(e.type==='boss'||e.type==='king')&&(e.hp||0)<snap.hp[i]){
+          burst(e.x+e.w/2,e.y+e.h/2,'#ffd9ec',10,150);
+          hitstop=Math.max(hitstop,0.04);
+        }
+      }
+      if(carrots>snap.carrots)burst(player.x+player.w/2,player.y+player.h*0.5,'#ffb347',10,120);
+      if(medals>snap.medals)burst(player.x+player.w/2,player.y+player.h*0.4,'#ffe066',18,185);
+      if(hearts<snap.hearts)hurtFlash=0.32;
+      // カメラ先行: 移動速度に応じて進行方向を少し先読みする
+      const want=clamp(player.vx*0.15,-58,58);
+      camLead+=(want-camLead)*Math.min(1,dt*4.2);
+      const before=camera;
+      camera=clamp(camera+camLead,0,Math.max(0,level.width-W));
+      camApplied=camera-before;
+    }else{
+      camLead*=Math.max(0,1-dt*6);if(Math.abs(camLead)<0.05)camLead=0;
+    }
+    if(fx.length){
+      for(const p of fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.vx*=Math.max(0,1-1.6*dt);p.rot+=p.vr*dt;p.life-=dt;}
+      fx=fx.filter(p=>p.life>0);
+    }
+    if(hurtFlash>0)hurtFlash-=dt;
+  };
+
+  /* ---- startLevel ラップ: フェードインと演出状態のリセット ---- */
+  const fp247PrevStart=startLevel;
+  startLevel=function(n,reset=true){
+    const r=fp247PrevStart(n,reset);
+    if(screen==='playing'){stageFade=1;camLead=0;camApplied=0;fx.length=0;}
+    return r;
+  };
+
+  /* ---- drawAnimatedHero ラップ: スクワッシュ＆ストレッチ ---- */
+  const fp247PrevHero=drawAnimatedHero;
+  drawAnimatedHero=function(g,p,mode,t){
+    if(p===player&&screen==='playing'){
+      let sx=1,sy=1;
+      if(mode==='land'){sy=0.84;sx=1.16;}
+      else if(!p.grounded){const st=clamp(Math.abs(p.vy)*0.00016,0,0.15);sy=1+st;sx=1-st*0.55;}
+      if(sx!==1){
+        const cx=p.x+p.w/2,fy=p.y+p.h;
+        g.save();g.translate(cx,fy);g.scale(sx,sy);g.translate(-cx,-fy);
+        fp247PrevHero(g,p,mode,t);
+        g.restore();
+        return;
+      }
+    }
+    fp247PrevHero(g,p,mode,t);
+  };
+
+  /* ---- draw ラップ: キラキラ粒子 / ビネット / 被弾フラッシュ / フェード / タイトルの瞬き ---- */
+  const fp247PrevDraw=draw;
+  draw=function(t){
+    fp247PrevDraw(t);
+    const now=performance.now();
+    const rdt=lastDrawTs?Math.min(0.05,(now-lastDrawTs)/1000):0.016;
+    lastDrawTs=now;
+    c.save();
+    if(level&&(screen==='playing'||screen==='pause'||screen==='clear')){
+      if(!vigSprite){
+        vigSprite=document.createElement('canvas');vigSprite.width=W;vigSprite.height=H;
+        const vg=vigSprite.getContext('2d');
+        const gr=vg.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,H*0.78);
+        gr.addColorStop(0,'rgba(8,18,38,0)');gr.addColorStop(1,'rgba(8,18,38,0.14)');
+        vg.fillStyle=gr;vg.fillRect(0,0,W,H);
+      }
+      c.drawImage(vigSprite,0,0,W,H);
+      for(const p of fx){
+        const a=clamp(p.life/p.max,0,1), sx=p.x-camera;
+        if(sx<-30||sx>W+30)continue;
+        c.globalAlpha=a;
+        if(p.star){c.save();c.translate(sx,p.y);c.rotate(p.rot);star(c,0,0,p.size*(0.55+0.45*a),p.color);c.restore();}
+        else ellipse(c,sx,p.y,p.size*0.55,p.size*0.55,p.color);
+      }
+      c.globalAlpha=1;
+      if(hurtFlash>0){
+        const a=Math.min(0.34,hurtFlash*1.4);
+        const gr=c.createRadialGradient(W/2,H/2,H*0.36,W/2,H/2,H*0.75);
+        gr.addColorStop(0,'rgba(255,40,70,0)');gr.addColorStop(1,'rgba(255,40,70,'+a+')');
+        c.fillStyle=gr;c.fillRect(0,0,W,H);
+      }
+    }
+    if(screen==='title'&&!level){
+      twinkleClock-=rdt;
+      if(twinkleClock<=0&&twinkles.length<14){
+        twinkleClock=0.24+Math.random()*0.3;
+        twinkles.push({x:40+Math.random()*(W-80),y:30+Math.random()*300,life:1.1,max:1.1,
+                       size:4+Math.random()*6,color:Math.random()<0.5?'#fff3a6':'#c4fff2',
+                       rot:Math.random()*Math.PI});
+      }
+      for(const tw of twinkles){
+        tw.life-=rdt;
+        c.globalAlpha=Math.sin(Math.PI*clamp(tw.life/tw.max,0,1))*0.85;
+        c.save();c.translate(tw.x,tw.y);c.rotate(tw.rot);star(c,0,0,tw.size,tw.color);c.restore();
+      }
+      twinkles=twinkles.filter(tw=>tw.life>0);
+      c.globalAlpha=1;
+    }
+    if(stageFade>0){
+      stageFade=Math.max(0,stageFade-rdt*2.6);
+      if(stageFade>0){c.globalAlpha=stageFade*0.9;c.fillStyle='#0b1c30';c.fillRect(0,0,W,H);c.globalAlpha=1;}
+    }
+    c.restore();
+  };
+
+  if(new URLSearchParams(location.search).has('qa')){
+    window.__FP247_QA__={version:'3.0',
+      state:()=>({hitstop:hitstop,skipCount:skipCount,hurtFlash:hurtFlash,stageFade:stageFade,camLead:camLead,fx:fx.length,timeLeft:timeLeft}),
+      burst:(x,y)=>burst(x,y,'#ffe066',16,180)};
+  }
+})();
+/* ===== end fp247 ===== */
+
+/* ===== fp248 (v3): 画質レイヤー =====
+   解像度・スムージング・質感の底上げ。ゲーム内容とアセットは不変。
+   - DPR上限の引き上げは MOBILE_CAP_DPR の定義側で実施（PC 2.25→3 / モバイル 1.4→2 / 低メモリ 1.25→1.5）
+   - モバイルの imageSmoothingQuality 'medium' は定義側で 'high' に統一済み
+   ここでは雲スプライトの高解像度化、敵の接地シャドウ、バンディング軽減を行う。 */
+(function(){
+  /* ---- 雲スプライトを3倍解像度で再生成（形・色・影は従来と同一） ---- */
+  let fp248Cloud=null;
+  drawCloud=function(g,x,y,s=1){
+    if(!fp248Cloud){
+      const K=3,cv=document.createElement('canvas');
+      cv.width=184*K;cv.height=114*K;
+      const cg=cv.getContext('2d');
+      cg.scale(K,K);cg.translate(86,64);
+      cg.shadowColor='#b9e9ff66';cg.shadowBlur=15;
+      ellipse(cg,0,0,61,17,'#ffffffb9');
+      ellipse(cg,-29,-6,33,26,'#f9ffffeb');
+      ellipse(cg,8,-17,38,32,'#fafffff5');
+      ellipse(cg,41,-2,30,20,'#faffffe8');
+      fp248Cloud=cv;
+    }
+    g.drawImage(fp248Cloud,x-86*s,y-64*s,184*s,114*s);
+  };
+
+  /* ---- 敵に控えめな接地シャドウ（浮遊する敵は高さで薄く・小さく） ---- */
+  const fp248PrevEnemy=illustratedEnemy;
+  illustratedEnemy=function(g,e,t){
+    let gy,shrink=1;
+    if(e.type==='virus'){gy=e.baseY+e.h+30;shrink=clamp(1-Math.abs(e.y-e.baseY)/260,0.55,1);}
+    else if(e.type==='jumper'){gy=e.baseY+e.h;shrink=clamp(1-Math.abs(e.y-e.baseY)/260,0.6,1);}
+    else if(e.type==='boss'||e.type==='king'){gy=FLOOR;}
+    else{gy=e.y+e.h;}
+    g.save();
+    g.globalAlpha=0.16*shrink;
+    ellipse(g,e.x+e.w/2,gy+2,(e.w*0.55)*shrink,Math.max(2.2,e.w*0.13*shrink),'#10304a');
+    g.restore();
+    fp248PrevEnemy(g,e,t);
+  };
+
+  /* ---- 描画品質の既定を毎フレーム先頭で保証し、空のバンディングをノイズで均す ---- */
+  const fp248PrevDraw=draw;
+  let fp248NoisePat=null;
+  draw=function(t){
+    c.imageSmoothingEnabled=true;
+    c.imageSmoothingQuality='high';
+    fp248PrevDraw(t);
+    if(level&&screen==='playing'){
+      if(!fp248NoisePat){
+        const nv=document.createElement('canvas');nv.width=140;nv.height=140;
+        const ng=nv.getContext('2d'),id=ng.createImageData(140,140);
+        for(let i=0;i<id.data.length;i+=4){
+          const v=118+Math.floor(Math.random()*21);
+          id.data[i]=v;id.data[i+1]=v;id.data[i+2]=v;id.data[i+3]=255;
+        }
+        ng.putImageData(id,0,0);
+        fp248NoisePat=c.createPattern(nv,'repeat');
+      }
+      if(fp248NoisePat){
+        c.save();
+        c.globalCompositeOperation='overlay';
+        c.globalAlpha=0.05;
+        c.fillStyle=fp248NoisePat;
+        c.fillRect(0,0,W,H);
+        c.restore();
+      }
+    }
+  };
+
+  if(new URLSearchParams(location.search).has('qa')){
+    window.__FP248_QA__={version:'3.0',
+      state:()=>({capDpr:MOBILE_CAP_DPR,canvasW:canvas.width,canvasH:canvas.height,
+                   smoothing:c.imageSmoothingQuality,cloudHiRes:!!fp248Cloud})};
+  }
+})();
+/* ===== end fp248 ===== */
+
 init();
 fp222Boot();
 })();
@@ -9286,5 +9573,6 @@ fp222Boot();
  #frame:has(#turnHint) #overlay:not(.cover){visibility:hidden!important;pointer-events:none!important}
 }
 </style>
+<noscript><div style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0b4ea1;color:#fff;font-weight:700;padding:24px;text-align:center">このゲームはJavaScriptが必要です。ブラウザの設定でJavaScriptを有効にしてください。</div></noscript>
 </body>
 </html>
