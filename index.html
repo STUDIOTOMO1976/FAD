@@ -9527,6 +9527,272 @@ window.FP247_TIME={
 })();
 /* ===== end fp248 ===== */
 
+
+/* ===== fp250: 乗れる相棒キャラ「あげぱんちゃん」＋仕掛け追加レイヤー =====
+   既存チェーンの外側に1段だけ追加する分離レイヤー。window.__FP250_DISABLE__=true で無効化でき、
+   その場合は相棒・追加仕掛けは一切出現せず従来動作に戻る（セーブキー・形式は不変）。
+   表示名は全て自前の言葉（のる／おりる／ふわりジャンプ／たべる／はきだす）を使う。
+   あげぱんちゃんの描画は公式デザイン準拠：体は単一のコッペパン、白い目・白い口、
+   白いコック帽（ふくらみ3つ）＋オレンジのバンダナ。固定サイズ描画で縦横比は変えない。
+   操作: P1 = ←→/AD 移動, SPACE/Z/↑/W ジャンプ, ↓/S = のる・おりる, 乗車中 N/X = たべる・はきだす
+         P2 = J/L 移動, I ジャンプ, K = たべる・はきだす, T = 2にんモード ON/OFF */
+(function(){
+  if(window.__FP250_DISABLE__)return;
+  const EATABLE=['germ','mini','jumper','virus'];
+  let buddy=null, riding=false, mode2P=false, mouth=null, shots250=[], flutterLeft=0, prevKeys250=new Set(), startHintT=0;
+  const held=(code)=>keys.has(code);
+  const edge=(code)=>keys.has(code)&&!prevKeys250.has(code);
+  const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+  function newBuddy(x,y){return{x:x,y:y,w:54,h:44,vx:0,vy:0,face:1,grounded:false,coyote:0,runT:0};}
+  function p1Move(){return (held('ArrowLeft')||held('KeyA')||touchHeld.has('left')?-1:0)+(held('ArrowRight')||held('KeyD')||touchHeld.has('right')?1:0);}
+  function p1Jump(){return held('Space')||held('KeyZ')||held('ArrowUp')||held('KeyW')||touchHeld.has('jump');}
+  function p2Move(){return (held('KeyJ')?-1:0)+(held('KeyL')?1:0);}
+  function solids250(){return solidRects();}
+  function physStep(o,dt,move,jumpHeld,jumpEdge,speed,jumpV){
+    o.coyote=o.grounded?0.22:Math.max(0,o.coyote-dt);
+    const target=move*speed;
+    o.vx+=clamp(target-o.vx,-2540*dt,2540*dt);
+    if(!move&&Math.abs(o.vx)<4)o.vx=0;
+    if(move)o.face=move;
+    if(jumpEdge&&o.coyote>0){o.vy=jumpV;o.coyote=0;o.grounded=false;flutterLeft=0.9;audio.fx('jump');}
+    // ふわりジャンプ: 乗車時のみ、頂点付近でジャンプ長押しすると落下をゆるやかに保つ
+    let grav;
+    if(riding&&o===buddy&&!o.grounded&&jumpHeld&&flutterLeft>0&&o.vy>-60){o.vy=Math.max(o.vy-560*dt,-95);flutterLeft-=dt;grav=260;if(Math.random()<0.35)emit(o.x+o.w/2,o.y+o.h,'#fff3d6',1,40);}
+    else grav=o.vy<0?(jumpHeld?890:1230):1110;
+    o.vy+=grav*dt; o.vy=Math.min(o.vy,650);
+    // horizontal
+    o.x+=o.vx*dt;
+    for(const s of solids250()){if(overlap(o,s)){if(o.vx>0)o.x=s.x-o.w;else if(o.vx<0)o.x=s.x+s.w;o.vx=0;}}
+    o.x=clamp(o.x,0,(level?level.width:4110)-o.w);
+    // vertical
+    const prevBottom=o.y+o.h;
+    o.y+=o.vy*dt; o.grounded=false;
+    for(const s of solids250()){if(overlap(o,s)){if(o.vy>=0&&prevBottom<=s.y+12){o.y=s.y-o.h;o.vy=0;o.grounded=true;}else if(o.vy<0){o.y=s.y+s.h;o.vy=0;}else if(o.vy>=0){o.y=s.y-o.h;o.vy=0;o.grounded=true;}}}
+    if(o.y>H+200){o.y=FLOOR-o.h;o.vy=0;o.grounded=true;}
+    o.runT+=Math.abs(o.vx)*dt*0.06;
+  }
+  function tryEat(){
+    if(!buddy)return false;
+    if(mouth){ // はきだす: 粉のたまを吐いて攻撃
+      shots250.push({x:buddy.x+(buddy.face>0?buddy.w-2:-20),y:buddy.y+16,w:22,h:18,vx:buddy.face*640,life:1.1,kind:mouth});
+      mouth=null;audio.fx('attack');emit(buddy.x+buddy.w/2,buddy.y+14,'#ffe9b8',8,90);return true;
+    }
+    const zone={x:buddy.face>0?buddy.x+buddy.w-6:buddy.x-44,y:buddy.y-6,w:52,h:buddy.h+12};
+    const e=(level.enemies||[]).find(e=>e.alive&&EATABLE.includes(e.type)&&overlap(zone,e));
+    if(e){e.alive=false;mouth=e.type;score+=50;audio.fx('coin');emit(e.x+e.w/2,e.y+e.h/2,'#ffe9b8',10,90);flash('あげぱんちゃんが ほおばった！ もう一度で「はきだす」',1.2);return true;}
+    return false;
+  }
+  function stepBuddy(dt){
+    if(!buddy||!level||!player)return;
+    let move=0,jumpHeld=false,jumpEdge=false;
+    if(riding){ if(mode2P){move=p2Move();jumpHeld=held('KeyI')||p1Jump();jumpEdge=edge('KeyI');} else {move=p1Move();jumpHeld=p1Jump();jumpEdge=p1Jump()&&!prevKeys250.has('__p1j');} }
+    else if(mode2P){move=p2Move();jumpHeld=held('KeyI');jumpEdge=edge('KeyI');}
+    else { // 1人用: 近くで待機、離れたら ゆっくり追従
+      const d=(player.x+player.w/2)-(buddy.x+buddy.w/2);
+      move=Math.abs(d)>300?Math.sign(d):0;
+    }
+    physStep(buddy,dt,move,jumpHeld,jumpEdge,riding?238:150,-600);
+    // バネ（相棒も跳ねる）
+    for(const sp of (level.fp250Springs||[])){
+      if(buddy.vy>=0&&buddy.x+buddy.w>sp.x&&buddy.x<sp.x+sp.w&&buddy.y+buddy.h>=sp.y&&buddy.y+buddy.h<=sp.y+26){buddy.vy=-880;buddy.grounded=false;audio.fx('jump');emit(sp.x+sp.w/2,sp.y,'#ffd76e',8,110);}
+    }
+    // たべる/はきだす入力
+    if(riding&&!mode2P&&(edge('KeyN')||edge('KeyX')))tryEat();
+    if(mode2P&&edge('KeyK'))tryEat();
+    if(riding&&mode2P&&edge('KeyN'))tryEat();
+    // 敵との接触: 乗車中は相棒が踏む/ほおばる側。徒歩の相棒は敵を避けて止まるだけ（ダメージなし）
+    if(riding){
+      player.invuln=Math.max(player.invuln,0.06); player.attackCd=Math.max(player.attackCd,0.5);
+      for(const e of level.enemies){ if(!e.alive)continue; const zb={x:buddy.x-4,y:buddy.y-4,w:buddy.w+8,h:buddy.h+8}; if(!overlap(zb,e))continue;
+        if(EATABLE.includes(e.type)&&!mouth){e.alive=false;mouth=e.type;score+=50;flash('あげぱんちゃんが ほおばった！',1.0);}
+        else if(!e.hp){killEnemy(e);} }
+    }
+    // はきだした粉のたま
+    for(const sh of shots250){ sh.x+=sh.vx*dt; sh.life-=dt;
+      for(const e of level.enemies){ if(!e.alive||e.cool>0||!overlap(sh,e))continue; sh.life=0;
+        if(e.hp){e.hp-=e.variant==='noroyo'?2:1;e.cool=.6;flash('こな攻撃！ ボスのこり '+Math.max(0,e.hp),1.0);if(e.hp<=0)killEnemy(e);} else killEnemy(e); break; } }
+    shots250=shots250.filter(s=>s.life>0);
+  }
+  function seatPlayer(){
+    if(!buddy||!player)return;
+    player.x=buddy.x+(buddy.w-player.w)/2; player.y=buddy.y-player.h+7;
+    player.vx=buddy.vx; player.vy=buddy.grounded?0:buddy.vy; player.face=buddy.face;
+    player.grounded=buddy.grounded; player.onPlatform=null;
+  }
+  /* ---- makeLevel ラップ: 仕掛けの追加レイヤー（既存データは不変） ---- */
+  const fp250PrevMake=makeLevel;
+  makeLevel=function(n){
+    const lv=fp250PrevMake(n);
+    const FLOOR_Y=FLOOR;
+    const groundAt=(x)=> (lv.grounds||[]).find(g=>x>=g.x&&x<=g.x+g.w);
+    // バネ: 各面1つ、安全な地面の上（序盤〜中盤）
+    lv.fp250Springs=[];
+    let springPlaced=false;
+    for(let sx=480;sx<lv.width*0.55&&!springPlaced;sx+=40){
+      const sg=groundAt(sx+18); if(!sg)continue;
+      if((lv.cans||[]).some(cn=>sx<cn.x+cn.w+46&&sx+36>cn.x-46))continue;
+      if((lv.enemies||[]).some(e=>Math.abs(e.x-sx)<70))continue;
+      if((lv.blocks||[]).some(b=>Math.abs(b.x-sx)<60&&b.y>sg.y-190))continue;
+      lv.fp250Springs.push({x:sx,y:sg.y-14,w:36,h:14}); springPlaced=true;
+    }
+    if(!springPlaced){const sg=(lv.grounds||[])[0]; if(sg)lv.fp250Springs.push({x:sg.x+120,y:sg.y-14,w:36,h:14});}
+    // アイテムが出るブロック: 各面2つ、既存ブロックと重ならない位置に
+    const prizes=n%2? ['spray','mikan']:['mikan','spray'];
+    [0,1].forEach(i=>{
+      const bx=[430,1560][i]+n*37, by=FLOOR_Y-145;
+      if(!(lv.blocks||[]).some(b=>Math.abs(b.x-bx)<52&&Math.abs(b.y-by)<40))
+        lv.blocks.push({x:bx,y:by,w:34,h:34,type:'question',used:false,prize:prizes[i],bump:0,fp250:true});
+    });
+    // 動く足場: W2〜W6に1つずつ（地面の上の任意ルート、必須経路にはしない）
+    if(n>=1){const px=[0,1150,1350,1250,1450,1650][n];lv.platforms.push({x:px,y:296,w:130,h:16,type:'moving',baseY:296,range:12,phase:1.3,broken:false,breakTimer:0,fp250:true});}
+    // チェックポイント: 3つ未満の面に中間点を1つ追加（既存の到達で有効化される仕組みを流用）
+    if((lv.checkpoints||[]).length<3){const cx=Math.floor(lv.width*0.62);if(groundAt(cx))lv.checkpoints.push({x:cx,active:false,fp250:true});}
+    return lv;
+  };
+  /* ---- startLevel ラップ: 相棒をスポーン ---- */
+  const fp250PrevStart=startLevel;
+  startLevel=function(n,reset=true){
+    const r=fp250PrevStart(n,reset);
+    riding=false;mouth=null;shots250=[];flutterLeft=0;
+    buddy=(level&&player)?newBuddy(player.x+78,FLOOR-44):null;
+    if(buddy){const s=solidRects().find(s=>buddy.x+buddy.w/2>=s.x&&buddy.x+buddy.w/2<=s.x+s.w&&s.y>=FLOOR-10); if(s)buddy.y=s.y-buddy.h; buddy.grounded=true;}
+    startHintT=3.2;
+    return r;
+  };
+  /* ---- update ラップ ---- */
+  const fp250PrevUpdate=update;
+  update=function(dt){
+    if(screen==='playing'&&level&&player&&buddy){
+      if(edge('KeyT')){mode2P=!mode2P;flash(mode2P?'2にんモード！ P2: J/L いどう・I ジャンプ・K たべる':'1にんモード',1.6);}
+      const p1DownEdge=edge('ArrowDown')||edge('KeyS');
+      if(!riding&&buddy){
+        const landOnTop=player.vy>=0&&Math.abs((player.y+player.h)-(buddy.y))<16&&player.x+player.w>buddy.x+4&&player.x<buddy.x+buddy.w-4;
+        if(landOnTop||(p1DownEdge&&overlap(player,{x:buddy.x-8,y:buddy.y-10,w:buddy.w+16,h:buddy.h+14}))){riding=true;audio.fx('jump');flash('あげぱんちゃんに のった！ ↓/Sで おりる',1.4);}
+      } else if(riding&&p1DownEdge){riding=false;player.vy=-330;player.grounded=false;flash('おりた！ あげぱんちゃんは ここで待っているよ',1.2);}
+      stepBuddy(dt);
+      if(riding)seatPlayer();
+      fp250PrevUpdate(dt);
+      if(riding)seatPlayer();
+      // バネ（プレイヤー徒歩時）
+      if(!riding&&player)for(const sp of (level.fp250Springs||[])){
+        if(player.vy>=0&&player.x+player.w>sp.x&&player.x<sp.x+sp.w&&player.y+player.h>=sp.y&&player.y+player.h<=sp.y+28){player.vy=-880;player.grounded=false;audio.fx('jump');emit(sp.x+sp.w/2,sp.y,'#ffd76e',8,110);}
+      }
+      if(startHintT>0)startHintT-=dt;
+    } else {
+      fp250PrevUpdate(dt);
+    }
+    prevKeys250=new Set(keys); if(p1Jump())prevKeys250.add('__p1j');
+  };
+  /* ---- draw ラップ: 相棒・バネ・粉のたま・操作表示 ---- */
+  function drawBuddy(g,t){
+    const b=buddy; if(!b)return;
+    const sx=b.x-camera; if(sx<-80||sx>W+80)return;
+    g.save(); g.translate(sx+b.w/2,b.y+b.h);
+    // 接地シャドウ
+    g.globalAlpha=0.16; ellipse(g,0,2,b.w*0.5,5,'#10304a'); g.globalAlpha=1;
+    const bob=b.grounded&&Math.abs(b.vx)>10?Math.sin(b.runT*6)*1.6:0;
+    g.translate(0,bob-b.h);
+    if(b.face<0){g.scale(-1,1);}
+    // 体：単一のコッペパン（固定比率で描画、変形しない）
+    ellipse(g,0,26,27,17,'#f2a950','#c97a26',2.5);
+    ellipse(g,-8,20,10,6,'#ffc978');
+    // バンダナ（オレンジ）
+    rr(g,-24,8,48,8,4,'#ff7a1a','#d95f06');
+    // コック帽（白・ふくらみ3つ）
+    ellipse(g,-13,4,10,8,'#ffffff','#d9d9d9',1.5); ellipse(g,0,1,12,10,'#ffffff','#d9d9d9',1.5); ellipse(g,13,4,10,8,'#ffffff','#d9d9d9',1.5);
+    rr(g,-16,6,32,6,3,'#ffffff','#d9d9d9');
+    // 白い目・白い口（公式ルール）
+    ellipse(g,7,24,3.2,4.6,'#ffffff'); ellipse(g,17,24,3.2,4.6,'#ffffff');
+    g.beginPath(); g.arc(12,31,4.4,0.15*Math.PI,0.85*Math.PI); g.strokeStyle='#ffffff'; g.lineWidth=2.2; g.stroke();
+    // 小さな茶色い手足
+    ellipse(g,-20,38,6,4,'#8a5a2b'); ellipse(g,20,38,6,4,'#8a5a2b'); ellipse(g,25,28,5,4,'#8a5a2b');
+    if(mouth){ellipse(g,2,30,7,5.5,'#ffd98a','#c97a26',1.5);} // ほおばり表示
+    g.restore();
+    // 乗車マーカー
+    if(!riding&&player&&Math.abs(player.x-b.x)<130){g.save();g.fillStyle='#ffffff';g.strokeStyle='#c97a26';g.lineWidth=1.5;g.font='bold 11px sans-serif';g.textAlign='center';const tx=sx+b.w/2,ty=b.y-24+Math.sin(t*4)*2;g.beginPath();g.moveTo(tx-5,ty+8);g.lineTo(tx+5,ty+8);g.lineTo(tx,ty+14);g.closePath();g.fill();g.stroke();g.fillStyle='#7a3c06';g.fillText('のれるよ',tx,ty+4);g.restore();}
+  }
+  const fp250PrevDraw=draw;
+  draw=function(t){
+    fp250PrevDraw(t);
+    if(level&&(screen==='playing'||screen==='pause')&&buddy){
+      // バネ
+      for(const sp of (level.fp250Springs||[])){const sx=sp.x-camera; if(sx<-60||sx>W+60)continue;
+        c.save(); rr(c,sx,sp.y,sp.w,7,3,'#e84f4f','#a92c2c'); rr(c,sx+5,sp.y+6,sp.w-10,6,3,'#ffd76e','#d9a406'); c.restore();}
+      drawBuddy(c,t);
+      // 粉のたま
+      for(const sh of shots250){c.save();ellipse(c,sh.x-camera+11,sh.y+9,11,9,'#fff0bd','#d9a406',1.5);ellipse(c,sh.x-camera+7,sh.y+6,4,3,'#ffffff');c.restore();}
+      if(screen==='playing'){
+        c.save(); c.font='bold 12px sans-serif'; c.textAlign='left';
+        const msg=mode2P?'P1: ←→/SPACE/↓(のる・おりる)　P2: J/L・I・K(たべる)　T:1にん':(riding?'のりもの中: N たべる/はきだす・ジャンプ長押し ふわり・↓ おりる':'あげぱんちゃん: ↓で のる　T: 2にんモード');
+        c.fillStyle='rgba(10,30,50,0.55)'; const wpx=c.measureText(msg).width+16; c.fillRect(8,H-24,wpx,17);
+        c.fillStyle='#ffffff'; c.fillText(msg,16,H-12); c.restore();
+      }
+    }
+  };
+  if(new URLSearchParams(location.search).has('qa')){
+    window.__FP250_QA__={version:'1.0',
+      state:()=>({riding,mode2P,mouth,buddy:buddy&&{x:Math.round(buddy.x),y:Math.round(buddy.y),vx:Math.round(buddy.vx),vy:Math.round(buddy.vy),grounded:buddy.grounded},springs:(level&&level.fp250Springs||[]).length,blocks250:(level&&level.blocks||[]).filter(b=>b.fp250).length,platforms250:(level&&level.platforms||[]).filter(p=>p.fp250).length,checkpoints:level?level.checkpoints.length:0,shots250:shots250.length,flutterLeft:+flutterLeft.toFixed(2)}),
+      mount:()=>{if(buddy&&player){player.x=buddy.x;player.y=buddy.y-player.h-2;player.vy=60;player.grounded=false;}return riding;},
+      forceRide:()=>{riding=true;seatPlayer();return riding;},
+      dismount:()=>{riding=false;return riding;},
+      set2P:(v)=>{mode2P=!!v;return mode2P;},
+      eat:()=>tryEat(),
+      buddyTo:(x)=>{if(buddy){buddy.x=x;buddy.y=FLOOR-buddy.h;buddy.vy=0;buddy.grounded=true;if(riding)seatPlayer();} },
+      enemyAhead:()=>{if(!level||!buddy)return null;const e=level.enemies.find(e=>e.alive&&EATABLE.includes(e.type));if(!e)return null;e.x=buddy.x+buddy.w+18;e.y=FLOOR-e.h;e.baseY=e.y;e.baseX=e.x;buddy.face=1;return e.type;},
+    };
+  }
+})();
+/* ===== end fp250 ===== */
+
+
+/* ===== fp249: 適応型解像度レイヤー（B3対応） =====
+   フレームレート（rAF間隔のEMA）と loop 実行コストを実測し、内部解像度（DSF）を
+   段階的に自動調整して重い場面でも滑らかさを保つ。論理座標（960x540）・既存の
+   レンダリング構造・パッチチェーンには触れず、loop の外側に1段だけ被せる。
+   - 下げ条件: プレイ中に EMA fps < 47 が続く → 1段階ダウン（2.5秒クールダウン）
+   - 上げ条件: fps > 57 かつ実行コスト < 9ms が 3.5秒継続 → 1段階アップ（4秒クールダウン）
+   - 段階は上限DSF（MOBILE_CAP_DPR）に対する比率 [1, .82, .66, .52]、下限は実効DSF 0.5 */
+(function(){
+  const CAP=MOBILE_CAP_DPR, FR=[1,.82,.66,.52];
+  let idx=0, emaDelta=0, emaCost=0, lastTs=0, cooldownUntil=0, upSince=0;
+  const hist=[];
+  const dsf=()=>Math.max(.5,CAP*FR[idx]);
+  function apply(reason){
+    const d=dsf(), w=Math.round(W*d), h=Math.round(H*d);
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    c.setTransform(d,0,0,d,0,0);
+    hist.push({t:Math.round(performance.now()/100)/10,idx:idx,dsf:+d.toFixed(3),reason:reason});
+    if(hist.length>60)hist.shift();
+  }
+  const fp249PrevLoop=loop;
+  loop=function(ts){
+    const t0=performance.now();
+    fp249PrevLoop(ts);
+    const cost=performance.now()-t0;
+    if(lastTs){const d=ts-lastTs; if(d>0&&d<250)emaDelta=emaDelta?emaDelta*.92+d*.08:d;}
+    lastTs=ts;
+    emaCost=emaCost?emaCost*.92+cost*.08:cost;
+    const now=performance.now();
+    if(now<cooldownUntil||screen!=='playing'){upSince=0;return;}
+    const fps=emaDelta?1000/emaDelta:60;
+    if(fps<47&&idx<FR.length-1){idx++;upSince=0;cooldownUntil=now+2500;apply('fps:'+fps.toFixed(1));}
+    else if(fps>57&&emaCost<9){
+      if(!upSince)upSince=now;
+      else if(now-upSince>3500&&idx>0){idx--;upSince=0;cooldownUntil=now+4000;apply('recover');}
+    }else upSince=0;
+  };
+  /* init() の resize リスナが上限解像度へ戻した直後、現在の段階を再適用する */
+  window.addEventListener('resize',()=>{setTimeout(()=>apply('resize'),320);});
+  if(new URLSearchParams(location.search).has('qa')){
+    window.__FP249_QA__={version:'1.0',
+      state:()=>({capDpr:CAP,idx:idx,dsf:+dsf().toFixed(3),canvasW:canvas.width,canvasH:canvas.height,
+                  emaFps:emaDelta?+(1000/emaDelta).toFixed(1):null,emaCostMs:+emaCost.toFixed(2),hist:hist.slice()}),
+      setLevel:(i)=>{idx=Math.max(0,Math.min(FR.length-1,i|0));apply('qa');},
+      levels:FR.map(f=>+Math.max(.5,CAP*f).toFixed(3))};
+  }
+})();
+/* ===== end fp249 ===== */
+
 init();
 fp222Boot();
 })();
