@@ -9107,7 +9107,14 @@ showClear=function(){
  splash.innerHTML='<div class="fp234StageNoticeCard"><b>CLEAR!</b><span>ワールドクリア！</span></div>';
  parent.appendChild(splash);
  setTimeout(()=>{if(serial!==fp234ClearSerial||!splash.isConnected||screen!=='clear')return;splash.querySelector('b').textContent='食育クイズ';splash.querySelector('span').textContent='食中毒・食育・三色レンジャー';},850);
- setTimeout(()=>{if(serial!==fp234ClearSerial||screen!=='clear')return;parent.removeAttribute('data-fp234-flow');splash.remove();studyButton.click();},1730);
+ const fp234Advance=left=>{
+   if(serial!==fp234ClearSerial||screen!=='clear')return;
+   const liveButton=ui.overlay.querySelector('button[data-action="fp240Study"]');
+   const target=studyButton.isConnected?studyButton:liveButton;
+   if(target){parent.removeAttribute('data-fp234-flow');splash.remove();target.click();return;}
+   if(left>0)setTimeout(()=>fp234Advance(left-1),700);
+ };
+ setTimeout(()=>fp234Advance(4),1730);
  return ret;
 };
 // The last rescue already grants the complete original card collection.
